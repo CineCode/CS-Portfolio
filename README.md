@@ -128,3 +128,38 @@ I now plan before I code. Writing pseudocode and working out the runtime for eac
 How has your work on this project evolved the way you write programs that are maintainable, readable, and adaptable?
 
 I split the program into small functions that each do one job, like parsing a line, validating prerequisites, loading the file, and printing a course. That makes each part easy to test and change. I used clear names and in line comments so someone else can follow the code, and I kept the tree's internals private behind a few public methods. The course data lives in a Course struct, so adding a new field later means changing one place. Cleaning up memory in the destructor and handling errors in one consistent way also made the code safer to change down the road.
+
+CS 305 Artemis Financial Secure Software Project
+
+A Spring Boot web application for Artemis Financial that I reviewed and refactored for security. It serves a checksum over HTTPS using a SHA-256 hash and a self signed certificate, and the project includes the vulnerability assessment, dependency check reports, and the practices for secure software report.
+
+Briefly summarize your client, Artemis Financial, and its software requirements. Who was the client? What issue did the company want you to address?
+
+The client was Artemis Financial, a financial services company that handles sensitive customer information. They had a web application and wanted it reviewed for security weaknesses and updated to meet modern security requirements. The work covered recommending an encryption approach, moving the application from HTTP to HTTPS with a certificate, adding a checksum so data integrity can be verified, and scanning the project's libraries for known vulnerabilities.
+
+What did you do well when you found your client's software security vulnerabilities? Why is it important to code securely? What value does software security add to a company's overall well-being?
+
+I followed the vulnerability assessment process step by step instead of guessing, and I documented what I found and what I did about it. I also separated real vulnerabilities from false positives, which kept the report accurate. Coding securely matters because a company like Artemis holds customer financial data, and a breach can cost customers, reputation, and legal trouble. Security also costs far less when it is built in from the start than when it is fixed after something goes wrong. It protects the customers, and it protects the trust the company depends on.
+
+Which part of the vulnerability assessment was challenging or helpful to you?
+
+The dependency check was both. It was helpful because it showed that most of the risk in a project can come from libraries you did not write. Our project scanned 49 dependencies and reported 254 vulnerabilities, none from the code I added. It was challenging because the report is long, and some findings are false positives where a vulnerability gets matched to the wrong library. Learning to read the report and decide what is real, what to suppress, and what to fix by upgrading took practice.
+
+How did you increase layers of security? In the future, what would you use to assess vulnerabilities and decide which mitigation techniques to use?
+
+I added security in layers. A SHA-256 checksum lets someone verify data was not changed. A 2048 bit RSA certificate and HTTPS protect data in transit. Dependency scanning catches known vulnerable libraries, and a manual code review catches logic and security problems a scanner can miss. In the future I would use the OWASP Top 10 to guide what to look for, OWASP Dependency-Check for libraries, a manual review following the vulnerability assessment process flow, and NIST guidance for choosing algorithms and key management. I would also upgrade old frameworks, since most of the findings here came from outdated Spring Boot and Tomcat versions.
+
+How did you make certain the code and software application were functional and secure? After refactoring the code, how did you check to see whether you introduced new vulnerabilities?
+
+I ran the application and confirmed the server started on port 8443 with HTTPS, then opened https://localhost:8443/hash and checked that the checksum matched the value I expected. I reviewed the code by hand for syntax, logic, and security issues. After refactoring, I ran the dependency check again and compared the results to make sure none of the findings came from my code. The only library my changes used was MessageDigest from the Java standard library, so no new dependencies were added.
+
+What resources, tools, or coding practices did you use that might be helpful in future assignments or tasks?
+OWASP Dependency-Check with Maven, including a suppression file for false positives
+Java keytool for generating and exporting certificates
+The OWASP Top 10 and NIST publications for choosing algorithms and practices
+Using the standard library for cryptography instead of writing my own
+Keeping secrets like passwords and API keys out of code that gets shared
+Small, well named methods with comments, and testing with both good and bad input
+Employers sometimes ask for examples of work that you have successfully completed to show your skills, knowledge, and experience. What might you show future employers from this assignment?
+
+I would show the refactored Spring Boot project, since it demonstrates HTTPS setup, a certificate, and a working hash route. I would show the dependency check reports and suppression.xml, which show that I can scan a project, read the results, and manage false positives. I would also show the practices for secure software report, because it shows I can explain security decisions in writing for a client. Before sharing any of it publicly, I would remove the keystore password and API key from the files.
