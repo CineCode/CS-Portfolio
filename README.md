@@ -103,29 +103,28 @@ shared vocabulary for solving recurring problems, and
 holistic platform evaluation, comparing operating platforms on server side
 fit, client-side reach, tooling, and total cost rather than on familiarity.
 
-# DriverPass System Analysis and Design
+CS 300 ABCU Advising Assistance Program
 
-This repository holds two documents from my CS 255 work on the DriverPass project:
+A command line C++ program that helps academic advisors at ABCU look up courses and print a sorted course list. It reads a course data file into a binary search tree and lets an advisor print every course in alphanumeric order or look up one course with its prerequisites.
 
-- **Business Requirements Document** (`DriverPass_Business_Requirements_Document.docx`)
-- **System Design Document** (`DriverPass_System_Design_Document.pdf`)
+What was the problem you were solving in the projects for this course?
 
-## Project Summary
+ABCU's advisors needed a fast way to work with their computer science course data. The file lists each course with its title and zero or more prerequisites, and the advisors needed two things from it: a sorted list of every course, and the title and prerequisites for any single course. They load the data once at the start of the day, then print the list and search for courses all day. The real problem was picking a way to store the data that fits that pattern, then writing a program around it.
 
-DriverPass is a company started by Liam, the owner, to help people pass their driving test at the DMV. Too many people fail because all they do is study old tests, so DriverPass wanted to offer online classes and practice tests along with on the road lessons. They asked for a web based system, run in the cloud, that handles customer registration, driving lesson reservations (matching each student to a driver, car, and time), three lesson packages, test progress tracking, and role based access for the owner, IT officer, secretary, drivers, and customers. It also needed to keep up with DMV changes and give the owner reports he could download and an activity log showing who made, canceled, or changed a reservation.
+How did you approach the problem? Consider why data structures are important to understand.
 
-## What I Did Well
+I started by comparing three structures: a vector, a hash table, and a binary search tree. For each one I wrote pseudocode and a Big O analysis of reading the file, checking prerequisites, searching, and printing in order. The vector has to be sorted before it prints and again after every change. The hash table is quick for a single lookup but has no order, so every printed list needs a copy and a sort, and collisions slow it down. The binary search tree keeps courses in order as they are added, so an in order traversal prints the sorted list with no extra sort, and a search takes about log n steps on average. That matched how advisors use the program, so I recommended the tree and built Project Two with it.
 
-I think I did best at turning the interview into clear, specific requirements. I pulled out the details Liam and Ian gave (like the two hour lessons, the three packages, the sketch of the main page, and Ian wanting backups and security handled by the host) and made sure each one showed up in the requirements and then in the diagrams. I also did well keeping my documents consistent with each other, so the use cases, class diagram, and reservation diagrams all match what the requirements say. Adjusting my diagrams so they were clean and readable took some work, but it made them much easier to follow.
+Data structures matter because the choice decides how fast the program runs and how much work it takes to keep it correct. The same data can be easy or painful to work with depending on where it lives.
 
-## What I Would Revise
+How did you overcome any roadblocks you encountered while going through the activities or project?
 
-If I could change one part, I would go back to the nonfunctional requirements in the Business Requirements Document. A few numbers there, like how fast pages should load and how many failed logins lock an account, were my own reasonable guesses and not things the client said. I would confirm them with Liam and Ian, tie them to something measurable, and also add more detail about how the DMV connection should work, since the interview left that part open.
+The first one was the prerequisite check. The file is not in order, so a course can list a prerequisite that appears later in the file. I solved that by reading and storing every course first, then making a second pass that checks each prerequisite exists and removes any course that does not. Another was messy data, like trailing commas, blank lines, duplicate courses, and lines missing a title, so the parser trims fields, skips empty ones, and prints an error message instead of crashing. I also revised my pseudocode and analysis after instructor feedback, especially around the cost of sorting and the nested loop in the prerequisite check, which made the final analysis more accurate. When something did not work, I tested small pieces on their own and then ran the whole menu with good and bad input.
 
-## Understanding the User's Needs
+How has your work on this project expanded your approach to designing software and developing programs?
 
-I read through the transcript and listed who would use the system (customers, secretary, drivers, IT officer, owner, plus the DMV and a payment service) and what each one needed to do. Each of those became a use case, a requirement, and eventually classes and steps in the diagrams. For example, Liam's need to know who made or changed a reservation turned into an activity log that gets updated every time a reservation is created, changed, or canceled. It is important to think about the user's needs because a system that does not fit how people actually work will go unused or cost more to fix later. Getting it right at the start saves time and money, and it means the people using it can get their work done.
+I now plan before I code. Writing pseudocode and working out the runtime for each option first meant the design choice was based on real numbers instead of what felt easiest to write. I also think more about how a program will actually be used. Advisors load once and search often, and that shaped the whole design. I think about bad input from the start now too, and about how the program will behave with far more data than the sample file.
 
-## How I Approach Designing Software
+How has your work on this project evolved the way you write programs that are maintainable, readable, and adaptable?
 
-I start by understanding the problem and the people involved before thinking about the solution. I list the users and what they need, write requirements in plain language, and then use diagrams to check my thinking: use case diagrams for who does what, activity and sequence diagrams for how a process flows, and class diagrams for what information needs to be stored. In the future I would keep using that approach, but I would also review the designs with the client earlier and more often, and think about testing and maintenance from the start so the system is easier to change later.
+I split the program into small functions that each do one job, like parsing a line, validating prerequisites, loading the file, and printing a course. That makes each part easy to test and change. I used clear names and in line comments so someone else can follow the code, and I kept the tree's internals private behind a few public methods. The course data lives in a Course struct, so adding a new field later means changing one place. Cleaning up memory in the destructor and handling errors in one consistent way also made the code safer to change down the road.
